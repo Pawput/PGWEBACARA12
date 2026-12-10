@@ -1,43 +1,23 @@
 <?php
 
-// ==========================================
-// KONFIGURASI KONEKSI DATABASE
-// ==========================================
-
-$host = "localhost";
+$host = "127.0.0.1";
 $username = "root";
 $password = "";
-$database = "latihan";
+$database = "db_industri_bantul";
 $port = 3306;
 
-$conn = null;
-$dbError = null;
+$conn = new mysqli(
+    $host,
+    $username,
+    $password,
+    $database,
+    $port
+);
 
-// ==========================================
-// MEMBUAT KONEKSI
-// ==========================================
-
-mysqli_report(MYSQLI_REPORT_OFF);
-
-try {
-
-    $conn = new mysqli(
-        $host,
-        $username,
-        $password,
-        $database,
-        $port
-    );
-
-    if ($conn->connect_error) {
-        throw new Exception($conn->connect_error);
-    }
-
-    $conn->set_charset("utf8mb4");
-
-} catch (Exception $e) {
-
-    $dbError = $e->getMessage();
+if ($conn->connect_error) {
+    die("Koneksi database gagal: " . $conn->connect_error);
 }
+
+$conn->set_charset("utf8mb4");
 
 ?>

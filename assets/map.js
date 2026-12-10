@@ -1,37 +1,40 @@
-// ==========================================
-// KONFIGURASI PETA LEAFLET
-// ==========================================
-
-// Membuat peta utama
-var map = L.map("map").setView(
-    [-7.9, 110.35],
-    10
-);
 
 // ==========================================
-// BASEMAP OPENSTREETMAP
+// 1. INISIALISASI PETA
 // ==========================================
 
-var osm = L.tileLayer(
+const map = L.map("map", {
+    center: [-7.896, 110.345],
+    zoom: 12
+});
+
+
+// ==========================================
+// 2. BASEMAP OPENSTREETMAP
+// ==========================================
+
+const osm = L.tileLayer(
     "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
     {
         maxZoom: 19,
-        attribution:
-            '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        attribution: "&copy; OpenStreetMap contributors"
     }
-);
+).addTo(map);
 
-osm.addTo(map);
 
 // ==========================================
-// GEOSERVER WMS CONFIGURATION
+// 3. KONFIGURASI GEOSERVER
 // ==========================================
 
-var geoserverURL =
-    "http://localhost:8080/geoserver/wms";
+const geoserverURL =
+    "http://localhost:8080/geoserver/pgweb/wms";
 
-// Layer administrasi kecamatan Bantul
-var layerBantul = L.tileLayer.wms(
+
+// ==========================================
+// 4. LAYER BATAS ADMINISTRASI
+// ==========================================
+
+const layerBantul = L.tileLayer.wms(
     geoserverURL,
     {
         layers: "pgweb:Bantul_Admin_Kec",
@@ -39,38 +42,150 @@ var layerBantul = L.tileLayer.wms(
         transparent: true,
         version: "1.1.0"
     }
+).addTo(map);
+
+
+// ==========================================
+// 5. LAYER INDUSTRI DARI GEOSERVER
+// ==========================================
+
+// Disediakan sebagai layer opsional.
+// Titik utama pada peta diambil dari MySQL.
+
+const layerIndustriWMS = L.tileLayer.wms(
+    geoserverURL,
+    {
+        layers: "pgweb:industri_bantul",
+        format: "image/png",
+        transparent: true,
+        version: "1.1.0"
+    }
 );
 
-// Menampilkan layer pada peta
-layerBantul.addTo(map);
 
 // ==========================================
-// BASEMAP CONTROL
+// 6. MENAMPILKAN TITIK INDUSTRI MYSQL
 // ==========================================
 
-var baseMaps = {
+const dataIndustri = window.INDUSTRI_DATA || [];
+
+const geojsonData = {
+    type: "FeatureCollection",
+    features: dataIndustri.map(function (item) {
+        return {
+            type: "Feature",
+            properties: {
+                id: item.id,
+                nama: item.nama,
+                jenis: item.jenis,
+                latitude: item.latitude,
+                longitude: item.longitude
+            },
+            geometry: {
+                type: "Point",
+                coordinates: [
+                    Number(item.longitude),
+                    Number(item.latitude)
+                ]
+            }
+        };
+    })
+};
+
+
+// ==========================================
+// 7. SIMBOLISASI TITIK INDUSTRI
+// ==========================================
+
+const layerIndustriDB = L.geoJSON(
+    geojsonData,
+    {
+        pointToLayer: function (feature, latlng) {
+            return L.circleMarker(latlng, {
+                radius: 7,
+                fillColor: "#e53935",
+                color: "#ffffff",
+                weight: 1.5,
+                opacity: 1,
+                fillOpacity: 0.9
+            });
+        },
+
+        onEachFeature: function (feature, layer) {
+            const p = feature.properties;
+
+            layer.bindPopup(`
+                <div style="min-width:190px">
+                    <b>${escapeHTML(p.nama)}</b>
+                    <hr>
+                    <b>Jenis:</b> ${escapeHTML(p.jenis)}<br>
+                    <b>Latitude:</b> ${Number(p.latitude).toFixed(6)}<br>
+                    <b>Longitude:</b> ${Number(p.longitude).toFixed(6)}
+                </div>
+            `);
+        }
+    }
+).addTo(map);
+
+
+// ==========================================
+// 8. FUNGSI KEAMANAN TEKS POPUP
+// ==========================================
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, function (char) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[char];
+    });
+}
+
+
+// ==========================================
+// 9. KONTROL LAYER
+// ==========================================
+
+const baseMaps = {
     "OpenStreetMap": osm
 };
 
-// ==========================================
-// OVERLAY CONTROL
-// ==========================================
-
-var overlayMaps = {
-    "Batas Kecamatan Bantul": layerBantul
+const overlayMaps = {
+    "Batas Kecamatan Bantul": layerBantul,
+    "Persebaran Industri (Database)": layerIndustriDB,
+    "Persebaran Industri (GeoServer)": layerIndustriWMS
 };
 
-// Menambahkan kontrol layer
 L.control.layers(
     baseMaps,
     overlayMaps,
     {
-        collapsed: false
+        collapsed: false,
+        position: "topright"
     }
 ).addTo(map);
 
+
 // ==========================================
-// SCALE CONTROL
+// 10. CAKUPAN DATA
+// ==========================================
+
+if (dataIndustri.length > 0) {
+    const bounds = layerIndustriDB.getBounds();
+
+    if (bounds.isValid()) {
+        map.fitBounds(bounds, {
+            padding: [25, 25]
+        });
+    }
+}
+
+
+// ==========================================
+// 11. SKALA PETA
 // ==========================================
 
 L.control.scale({
@@ -79,56 +194,33 @@ L.control.scale({
     imperial: false
 }).addTo(map);
 
+
 // ==========================================
-// KOORDINAT PETA
+// 12. INFORMASI KOORDINAT KLIK
 // ==========================================
 
 map.on("click", function (e) {
-
-    var latitude = e.latlng.lat.toFixed(6);
-    var longitude = e.latlng.lng.toFixed(6);
-
     L.popup()
         .setLatLng(e.latlng)
         .setContent(
             "<b>Koordinat Lokasi</b><br>" +
-            "Latitude: " + latitude + "<br>" +
-            "Longitude: " + longitude
+            "Latitude: " + e.latlng.lat.toFixed(6) + "<br>" +
+            "Longitude: " + e.latlng.lng.toFixed(6)
         )
         .openOn(map);
-
 });
+
 
 // ==========================================
-// STATUS LAYER GEOSERVER
+// 13. PEMANTAUAN GEOSERVER
 // ==========================================
-
-layerBantul.on("loading", function () {
-
-    console.log("Memuat layer GeoServer...");
-
-});
-
-layerBantul.on("load", function () {
-
-    console.log("Layer Bantul berhasil dimuat.");
-
-});
 
 layerBantul.on("tileerror", function (error) {
-
-    console.error(
-        "Terjadi kesalahan saat memuat WMS:",
-        error
-    );
-
+    console.error("WMS batas administrasi gagal:", error);
 });
 
-// ==========================================
-// INFORMASI PETA
-// ==========================================
+layerIndustriWMS.on("tileerror", function (error) {
+    console.error("WMS industri gagal:", error);
+});
 
-console.log("WebGIS PGWEB Acara 11 aktif.");
-console.log("GeoServer:", geoserverURL);
-console.log("Workspace: pgweb");
-console.log("Layer: Bantul_Admin_Kec");
+console.log("Jumlah titik industri:", dataIndustri.length);

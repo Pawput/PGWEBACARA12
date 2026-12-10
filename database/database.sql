@@ -1,53 +1,61 @@
+
 -- ==========================================
--- DATABASE PGWEB ACARA 11
+-- DATABASE WEBGIS INDUSTRI BANTUL
 -- ==========================================
 
-CREATE DATABASE IF NOT EXISTS latihan
+CREATE DATABASE IF NOT EXISTS db_industri_bantul
 CHARACTER SET utf8mb4
 COLLATE utf8mb4_unicode_ci;
 
-USE latihan;
+USE db_industri_bantul;
 
--- Tabel data penduduk
-CREATE TABLE IF NOT EXISTS penduduk (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    kecamatan VARCHAR(100) NOT NULL,
-    luas DECIMAL(12,4),
-    jumlah_penduduk BIGINT,
-    longitude DECIMAL(12,8),
-    latitude DECIMAL(12,8)
-) ENGINE=InnoDB;
 
--- View untuk membentuk geometri titik
--- berdasarkan longitude dan latitude.
+-- ==========================================
+-- TABEL INDUSTRI
+-- ==========================================
 
-CREATE OR REPLACE VIEW vw_penduduk_spasial AS
+CREATE TABLE IF NOT EXISTS industri (
+
+    id INT NOT NULL AUTO_INCREMENT,
+
+    nama VARCHAR(150) NOT NULL,
+
+    jenis VARCHAR(100) NOT NULL,
+
+    latitude DECIMAL(12,9) NOT NULL,
+
+    longitude DECIMAL(12,9) NOT NULL,
+
+    PRIMARY KEY (id)
+
+) ENGINE=InnoDB
+DEFAULT CHARSET=utf8mb4
+COLLATE=utf8mb4_unicode_ci;
+
+
+-- ==========================================
+-- INFORMASI STRUKTUR TABEL
+-- ==========================================
+
+DESCRIBE industri;
+
+-- Menampilkan jumlah seluruh data industri
+
+SELECT COUNT(*) AS total_industri
+FROM industri;
+
+-- Menampilkan jumlah jenis industri
+
+SELECT COUNT(DISTINCT jenis) AS total_jenis
+FROM industri;
+
+-- Menampilkan data industri
+
 SELECT
     id,
-    kecamatan,
-    luas,
-    jumlah_penduduk,
-    longitude,
+    nama,
+    jenis,
     latitude,
-    ST_GeomFromText(
-        CONCAT(
-            'POINT(',
-            CAST(longitude AS CHAR),
-            ' ',
-            CAST(latitude AS CHAR),
-            ')'
-        ),
-        4326
-    ) AS geom
-FROM penduduk
-WHERE longitude IS NOT NULL
-AND latitude IS NOT NULL;
-
--- Pemeriksaan database
-SHOW TABLES;
-
--- Pemeriksaan struktur tabel
-DESCRIBE penduduk;
-
--- Pemeriksaan data
-SELECT * FROM penduduk;
+    longitude
+FROM industri
+ORDER BY id ASC;
