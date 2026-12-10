@@ -3,12 +3,9 @@
 
 ## 1. Deskripsi
 
-WebGIS Persebaran Industri Kabupaten Bantul merupakan
-sistem informasi geografis berbasis web untuk menampilkan
-persebaran lokasi industri di Kabupaten Bantul.
+WebGIS Persebaran Industri Kabupaten Bantul merupakan sistem informasi geografis berbasis web untuk menampilkan persebaran lokasi industri di Kabupaten Bantul.
 
-Aplikasi menggunakan PHP, MySQL, LeafletJS,
-OpenStreetMap, dan GeoServer.
+Aplikasi menggunakan PHP, MySQL, LeafletJS, OpenStreetMap, dan GeoServer.
 
 ## 2. Teknologi
 
@@ -23,6 +20,7 @@ OpenStreetMap, dan GeoServer.
 
 ## 3. Struktur Proyek
 
+```text
 ACARA12/
 ├── assets/
 │   ├── map.js
@@ -34,14 +32,13 @@ ACARA12/
 ├── index.html
 ├── index.php
 └── README.md
+```
 
 ## 4. Konfigurasi Database
 
-Nama database:
-db_industri_bantul
+Nama database: `db_industri_bantul`
 
-Nama tabel:
-industri
+Nama tabel: `industri`
 
 Kolom:
 - id
@@ -52,31 +49,24 @@ Kolom:
 
 ## 5. Konfigurasi GeoServer
 
-Alamat GeoServer:
-http://localhost:8080/geoserver
+Alamat GeoServer: `http://localhost:8080/geoserver`
 
-Workspace:
-pgweb
+Workspace: `pgweb`
 
-Store:
-mysql_industri_bantul
+Store: `mysql_industri_bantul`
 
-Layer industri:
-pgweb:industri_bantul
+Layer industri: `pgweb:industri_bantul`
 
-Layer administrasi:
-pgweb:Bantul_Admin_Kec
+Layer administrasi: `pgweb:Bantul_Admin_Kec`
 
 ## 6. Menjalankan Aplikasi
 
 1. Aktifkan Apache dan MySQL melalui Laragon.
 2. Pastikan GeoServer sudah berjalan.
-3. Pastikan database db_industri_bantul tersedia.
-4. Pastikan tabel industri berisi data.
+3. Pastikan database `db_industri_bantul` tersedia.
+4. Pastikan tabel `industri` berisi data.
 5. Buka browser.
-6. Masukkan alamat:
-
-http://localhost/acara12/
+6. Masukkan alamat `http://localhost/acara12/`.
 
 ## 7. Fitur Aplikasi
 
@@ -93,8 +83,6 @@ http://localhost/acara12/
 
 ## 8. Sumber Data
 
-Data industri diambil dari database MySQL
-db_industri_bantul pada tabel industri.
+Data industri diambil dari database MySQL `db_industri_bantul` pada tabel `industri`.
 
-Layer administrasi dan layer industri GeoServer
-menggunakan workspace pgweb.
+Layer administrasi dan layer industri GeoServer menggunakan workspace `pgweb`.
